@@ -9,6 +9,12 @@
     <objects>
         <customObject id="-2" userLabel="File's Owner" customClass="PrefAdvancedViewController" customModule="IINA" customModuleProvider="target">
             <connections>
+                <outlet property="audibleActivationBytesTextField" destination="aud-bytes-field" id="aud-bytes-conn"/>
+                <outlet property="audibleHelpButton" destination="aud-help-btn" id="aud-help-conn"/>
+                <outlet property="audibleSectionView" destination="aud-section" id="aud-section-conn"/>
+                <outlet property="audibleStatusLabel" destination="aud-status-label" id="aud-status-conn"/>
+                <outlet property="audibleTestButton" destination="aud-test-btn" id="aud-test-conn"/>
+                <outlet property="audibleUsernameTextField" destination="aud-user-field" id="aud-user-conn"/>
                 <outlet property="chooseConfigDirBtn" destination="hbF-n4-jl3" id="QYy-Do-vje"/>
                 <outlet property="enableAdvancedSettingsLabel" destination="zdc-Lf-XU2" id="5E1-Ly-4pN"/>
                 <outlet property="headerView" destination="vDK-ld-vAF" id="cRU-Jb-NlK"/>
@@ -421,6 +427,112 @@
                 <constraint firstAttribute="trailing" secondItem="jsf-pn-h6s" secondAttribute="trailing" id="xHU-Tk-fPb"/>
             </constraints>
             <point key="canvasLocation" x="-397" y="227"/>
+        </customView>
+        <customView id="aud-section" userLabel="Prefs &gt; Advanced: Audible AAX Section">
+            <rect key="frame" x="0.0" y="0.0" width="480" height="100"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMinY="YES"/>
+            <subviews>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-section-title">
+                    <rect key="frame" x="-2" y="78" width="150" height="16"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Audible AAX Support" id="aud-title-cell">
+                        <font key="font" metaFont="systemBold"/>
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-user-label">
+                    <rect key="frame" x="-2" y="53" width="68" height="16"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Username:" id="aud-user-label-cell">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-user-field">
+                    <rect key="frame" x="130" y="49" width="200" height="21"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="200" id="aud-user-width"/>
+                    </constraints>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" id="aud-user-cell">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <action selector="audibleUsernameChanged:" target="-2" id="aud-user-action"/>
+                    </connections>
+                </textField>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-bytes-label">
+                    <rect key="frame" x="-2" y="23" width="120" height="16"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Activation Bytes:" id="aud-bytes-label-cell">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="labelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+                <textField verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-bytes-field">
+                    <rect key="frame" x="130" y="19" width="100" height="21"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="100" id="aud-bytes-width"/>
+                    </constraints>
+                    <textFieldCell key="cell" scrollable="YES" lineBreakMode="clipping" selectable="YES" editable="YES" sendsActionOnEndEditing="YES" borderStyle="bezel" drawsBackground="YES" id="aud-bytes-cell">
+                        <font key="font" metaFont="system"/>
+                        <color key="textColor" name="controlTextColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                    <connections>
+                        <action selector="audibleActivationBytesChanged:" target="-2" id="aud-bytes-action"/>
+                    </connections>
+                </textField>
+                <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-test-btn">
+                    <rect key="frame" x="236" y="16" width="60" height="32"/>
+                    <buttonCell key="cell" type="push" title="Test" bezelStyle="rounded" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="aud-test-cell">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="audibleTestButtonClicked:" target="-2" id="aud-test-action"/>
+                    </connections>
+                </button>
+                <button horizontalHuggingPriority="750" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-help-btn">
+                    <rect key="frame" x="300" y="16" width="25" height="25"/>
+                    <buttonCell key="cell" type="help" bezelStyle="helpButton" alignment="center" borderStyle="border" imageScaling="proportionallyDown" inset="2" id="aud-help-cell">
+                        <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
+                        <font key="font" metaFont="system"/>
+                    </buttonCell>
+                    <connections>
+                        <action selector="audibleHelpButtonClicked:" target="-2" id="aud-help-action"/>
+                    </connections>
+                </button>
+                <textField focusRingType="none" horizontalHuggingPriority="251" verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="aud-status-label">
+                    <rect key="frame" x="130" y="2" width="200" height="14"/>
+                    <textFieldCell key="cell" lineBreakMode="clipping" title="Not configured" id="aud-status-cell">
+                        <font key="font" metaFont="smallSystem"/>
+                        <color key="textColor" name="secondaryLabelColor" catalog="System" colorSpace="catalog"/>
+                        <color key="backgroundColor" name="textBackgroundColor" catalog="System" colorSpace="catalog"/>
+                    </textFieldCell>
+                </textField>
+            </subviews>
+            <constraints>
+                <constraint firstItem="aud-section-title" firstAttribute="leading" secondItem="aud-section" secondAttribute="leading" id="aud-c1"/>
+                <constraint firstItem="aud-section-title" firstAttribute="top" secondItem="aud-section" secondAttribute="top" constant="6" id="aud-c2"/>
+                <constraint firstItem="aud-user-label" firstAttribute="leading" secondItem="aud-section" secondAttribute="leading" id="aud-c3"/>
+                <constraint firstItem="aud-user-label" firstAttribute="top" secondItem="aud-section-title" secondAttribute="bottom" constant="9" id="aud-c4"/>
+                <constraint firstItem="aud-user-field" firstAttribute="leading" secondItem="aud-user-label" secondAttribute="trailing" constant="60" id="aud-c5"/>
+                <constraint firstItem="aud-user-field" firstAttribute="centerY" secondItem="aud-user-label" secondAttribute="centerY" id="aud-c6"/>
+                <constraint firstItem="aud-bytes-label" firstAttribute="leading" secondItem="aud-section" secondAttribute="leading" id="aud-c7"/>
+                <constraint firstItem="aud-bytes-label" firstAttribute="top" secondItem="aud-user-label" secondAttribute="bottom" constant="14" id="aud-c8"/>
+                <constraint firstItem="aud-bytes-field" firstAttribute="leading" secondItem="aud-user-field" secondAttribute="leading" id="aud-c9"/>
+                <constraint firstItem="aud-bytes-field" firstAttribute="centerY" secondItem="aud-bytes-label" secondAttribute="centerY" id="aud-c10"/>
+                <constraint firstItem="aud-test-btn" firstAttribute="leading" secondItem="aud-bytes-field" secondAttribute="trailing" constant="8" id="aud-c11"/>
+                <constraint firstItem="aud-test-btn" firstAttribute="centerY" secondItem="aud-bytes-field" secondAttribute="centerY" id="aud-c12"/>
+                <constraint firstItem="aud-help-btn" firstAttribute="leading" secondItem="aud-test-btn" secondAttribute="trailing" constant="8" id="aud-c13"/>
+                <constraint firstItem="aud-help-btn" firstAttribute="centerY" secondItem="aud-test-btn" secondAttribute="centerY" id="aud-c14"/>
+                <constraint firstItem="aud-status-label" firstAttribute="leading" secondItem="aud-user-field" secondAttribute="leading" id="aud-c15"/>
+                <constraint firstItem="aud-status-label" firstAttribute="top" secondItem="aud-bytes-field" secondAttribute="bottom" constant="5" id="aud-c16"/>
+                <constraint firstAttribute="bottom" secondItem="aud-status-label" secondAttribute="bottom" constant="2" id="aud-c17"/>
+            </constraints>
+            <point key="canvasLocation" x="-397" y="350"/>
         </customView>
         <customView translatesAutoresizingMaskIntoConstraints="NO" id="Hz6-mo-xeY" userLabel="Prefs &gt; Advanced View">
             <rect key="frame" x="0.0" y="0.0" width="480" height="402"/>

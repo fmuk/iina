@@ -35,18 +35,51 @@ class PrefAdvancedViewController: PreferenceViewController, PreferenceWindowEmbe
   var options: [[String]] = []
 
   override var sectionViews: [NSView] {
-    return [headerView, loggingSettingsView, mpvSettingsView]
+    return [headerView, loggingSettingsView, mpvSettingsView, audibleSectionView]
   }
 
   @IBOutlet var headerView: NSView!
   @IBOutlet var loggingSettingsView: NSView!
   @IBOutlet var mpvSettingsView: NSView!
+  @IBOutlet var audibleSectionView: NSView!
 
   @IBOutlet weak var enableAdvancedSettingsLabel: NSTextField!
   @IBOutlet weak var optionsTableView: NSTableView!
   @IBOutlet weak var useAnotherConfigDirBtn: NSButton!
   @IBOutlet weak var chooseConfigDirBtn: NSButton!
   @IBOutlet weak var removeButton: NSButton!
+
+  // MARK: - Audible AAX Support
+
+  @IBOutlet weak var audibleUsernameTextField: NSTextField!
+  @IBOutlet weak var audibleActivationBytesTextField: NSTextField!
+  @IBOutlet weak var audibleTestButton: NSButton!
+  @IBOutlet weak var audibleStatusLabel: NSTextField!
+  @IBOutlet weak var audibleHelpButton: NSButton!
+
+  private var audibleActivationBytes: String {
+    get {
+      do {
+        let (_, bytes) = try KeychainAccess.read(username: nil, forService: .audibleAccount)
+        return bytes
+      } catch {
+        return ""
+      }
+    }
+    set {
+      let username = audibleUsernameTextField?.stringValue.isEmpty ?? true ? "default" : audibleUsernameTextField.stringValue
+      do {
+        if newValue.isEmpty {
+          // Store empty string to effectively clear (KeychainAccess doesn't have delete method)
+          try KeychainAccess.write(username: username, password: "", forService: .audibleAccount)
+        } else {
+          try KeychainAccess.write(username: username, password: newValue, forService: .audibleAccount)
+        }
+      } catch {
+        Logger.log("Failed to save Audible activation bytes: \(error)", level: .error)
+      }
+    }
+  }
 
   override func viewDidLoad() {
     super.viewDidLoad()
@@ -61,8 +94,11 @@ class PrefAdvancedViewController: PreferenceViewController, PreferenceWindowEmbe
     optionsTableView.delegate = self
     optionsTableView.sizeLastColumnToFit()
     removeButton.isEnabled = false
-    
+
     enableAdvancedSettingsLabel.stringValue = NSLocalizedString("preference.enable_adv_settings", comment: "Enable advanced settings")
+
+    // Load Audible settings
+    loadAudibleSettings()
   }
 
   func saveToUserDefaults() {
@@ -104,6 +140,154 @@ class PrefAdvancedViewController: PreferenceViewController, PreferenceWindowEmbe
 
   @IBAction func helpBtnAction(_ sender: AnyObject) {
     NSWorkspace.shared.open(URL(string: AppData.wikiLink)!.appendingPathComponent("MPV-Options-and-Properties"))
+  }
+
+  // MARK: - Audible AAX Support Helper Methods
+
+  private func loadAudibleSettings() {
+    guard let usernameField = audibleUsernameTextField,
+          let bytesField = audibleActivationBytesTextField else { return }
+
+    // Load username from UserDefaults
+    usernameField.stringValue = Preference.string(for: .audibleUsername) ?? ""
+
+    // Load activation bytes from Keychain
+    bytesField.stringValue = audibleActivationBytes
+
+    // Update status label
+    updateAudibleStatus()
+  }
+
+  private func updateAudibleStatus() {
+    guard let statusLabel = audibleStatusLabel,
+          let bytesField = audibleActivationBytesTextField else { return }
+
+    let bytes = bytesField.stringValue
+    if bytes.isEmpty {
+      statusLabel.stringValue = "Not configured"
+      statusLabel.textColor = .secondaryLabelColor
+    } else if isValidActivationBytes(bytes) {
+      statusLabel.stringValue = "✓ Valid format"
+      statusLabel.textColor = .systemGreen
+    } else {
+      statusLabel.stringValue = "✗ Invalid format (expected 8 hex characters)"
+      statusLabel.textColor = .systemRed
+    }
+  }
+
+  private func isValidActivationBytes(_ bytes: String) -> Bool {
+    let hexPattern = "^[0-9A-Fa-f]{8}$"
+    return bytes.range(of: hexPattern, options: .regularExpression) != nil
+  }
+
+  private func showAlert(title: String, message: String, style: NSAlert.Style = .warning) {
+    let alert = NSAlert()
+    alert.messageText = title
+    alert.informativeText = message
+    alert.alertStyle = style
+    alert.addButton(withTitle: "OK")
+    alert.runModal()
+  }
+
+  // MARK: - Audible AAX Support Actions
+
+  @IBAction func audibleUsernameChanged(_ sender: NSTextField) {
+    Preference.set(sender.stringValue, for: .audibleUsername)
+  }
+
+  @IBAction func audibleActivationBytesChanged(_ sender: NSTextField) {
+    let sanitized = sender.stringValue.trimmingCharacters(in: .whitespaces)
+    sender.stringValue = sanitized
+
+    if !sanitized.isEmpty && !isValidActivationBytes(sanitized) {
+      // Show immediate feedback for invalid input
+      updateAudibleStatus()
+      return
+    }
+
+    // Save to keychain
+    audibleActivationBytes = sanitized
+    updateAudibleStatus()
+  }
+
+  @IBAction func audibleTestButtonClicked(_ sender: NSButton) {
+    let bytes = audibleActivationBytesTextField.stringValue
+
+    guard !bytes.isEmpty else {
+      showAlert(title: "No Activation Bytes", message: "Please enter activation bytes first.")
+      return
+    }
+
+    guard isValidActivationBytes(bytes) else {
+      showAlert(title: "Invalid Format", message: "Activation bytes must be exactly 8 hexadecimal characters (0-9, A-F).")
+      return
+    }
+
+    // Open file dialog to test with AAX file
+    testWithAAXFile()
+  }
+
+  @IBAction func audibleHelpButtonClicked(_ sender: NSButton) {
+    let alert = NSAlert()
+    alert.messageText = "About Audible Activation Bytes"
+    alert.informativeText = """
+    Activation bytes are required to play protected Audible AAX audiobook files.
+
+    What they are:
+    • An 8-character hexadecimal code (e.g., 1a2b3c4d)
+    • Unique to your Audible account
+    • Used to decrypt AAX files for playback
+
+    How to obtain them:
+    • You must extract them from your Audible account
+    • Search online for "audible activation bytes extraction"
+    • Tools like 'audible-cli' or 'AAXtoMP3' can help
+
+    Note: Only use activation bytes from your own Audible account.
+    """
+    alert.alertStyle = .informational
+    alert.addButton(withTitle: "OK")
+    alert.runModal()
+  }
+
+  private func testWithAAXFile() {
+    let panel = NSOpenPanel()
+    panel.title = "Select AAX File to Test"
+    panel.canChooseFiles = true
+    panel.canChooseDirectories = false
+    panel.allowsMultipleSelection = false
+    panel.allowedFileTypes = ["aax"]
+
+    panel.begin { [weak self] response in
+      guard response == .OK, let url = panel.url else { return }
+      self?.performAAXTest(with: url)
+    }
+  }
+
+  private func performAAXTest(with url: URL) {
+    let bytes = audibleActivationBytesTextField.stringValue
+
+    let alert = NSAlert()
+    alert.messageText = "Test AAX File"
+    alert.informativeText = """
+    Test will attempt to play the selected AAX file:
+    \(url.lastPathComponent)
+
+    Using activation bytes: \(bytes)
+
+    The file will open in IINA. If playback starts successfully, your activation bytes are correct.
+    """
+    alert.addButton(withTitle: "Open File")
+    alert.addButton(withTitle: "Cancel")
+
+    if alert.runModal() == .alertFirstButtonReturn {
+      // Open the file in IINA
+      NSDocumentController.shared.openDocument(withContentsOf: url, display: true) { _, _, error in
+        if let error = error {
+          Logger.log("Failed to open AAX test file: \(error)", level: .error)
+        }
+      }
+    }
   }
 }
 

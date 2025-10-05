@@ -485,6 +485,20 @@ class PlayerCore: NSObject {
       mainWindow.videoView.displayActive()
     }
 
+    // Configure AAX activation bytes if needed
+    let isAAX = shouldUseActivationBytes(for: path)
+    if isAAX {
+      let configured = configureAAXActivationBytes(for: path)
+      if !configured {
+        // Show error to user and abort loading
+        DispatchQueue.main.async { [weak self] in
+          self?.showAAXConfigurationError()
+        }
+        log("Aborting AAX file load due to missing/invalid activation bytes", level: .error)
+        return
+      }
+    }
+
     // Send load file command
     info.justOpenedFile = true
     info.state = .loading
@@ -2973,6 +2987,78 @@ extension PlayerCore: FFmpegControllerDelegate {
         }
       }
       events.emit(.thumbnailsReady)
+    }
+  }
+
+  // MARK: - Audible AAX Support
+
+  /// Checks if a file requires AAX activation bytes based on file extension
+  /// - Parameter path: Full file path
+  /// - Returns: true if file is AAX format, false otherwise
+  private func shouldUseActivationBytes(for path: String) -> Bool {
+    let fileExtension = (path as NSString).pathExtension.lowercased()
+    return fileExtension == "aax"
+  }
+
+  /// Configures FFmpeg demuxer options for AAX playback
+  /// Loads activation bytes from Keychain and sets demuxer-lavf-o option
+  /// - Parameter path: Path to AAX file
+  /// - Returns: true if configured successfully, false if bytes missing/invalid
+  private func configureAAXActivationBytes(for path: String) -> Bool {
+    guard shouldUseActivationBytes(for: path) else { return true }
+
+    // Try to load activation bytes from keychain
+    do {
+      let (username, activationBytes) = try KeychainAccess.read(username: nil, forService: .audibleAccount)
+
+      guard !activationBytes.isEmpty else {
+        log("No activation bytes configured for AAX file", level: .warning)
+        return false
+      }
+
+      // Validate format (should be 8 hex chars)
+      let hexPattern = "^[0-9A-Fa-f]{8}$"
+      guard activationBytes.range(of: hexPattern, options: .regularExpression) != nil else {
+        log("Invalid activation bytes format (expected 8 hex characters): \(activationBytes)", level: .error)
+        return false
+      }
+
+      // Set demuxer option for FFmpeg
+      let optionValue = "activation_bytes=\(activationBytes)"
+      mpv.setString(MPVOption.Demuxer.demuxerLavfO, optionValue)
+
+      log("Set activation bytes for AAX file (username: \(username))", level: .verbose)
+      return true
+
+    } catch KeychainAccess.KeychainError.noResult {
+      log("No activation bytes found in keychain for AAX file", level: .warning)
+      return false
+    } catch {
+      log("Failed to read activation bytes from keychain: \(error)", level: .error)
+      return false
+    }
+  }
+
+  /// Shows an error alert when AAX file cannot be played due to missing/invalid activation bytes
+  private func showAAXConfigurationError() {
+    let alert = NSAlert()
+    alert.messageText = "AAX Playback Failed"
+    alert.informativeText = """
+    This Audible AAX file requires activation bytes to play.
+
+    Please configure your activation bytes in:
+    IINA → Preferences → Advanced → Audible AAX Support
+
+    If you don't have activation bytes, you'll need to extract them from your Audible account using tools like 'audible-cli'.
+    """
+    alert.alertStyle = .critical
+    alert.addButton(withTitle: "Open Preferences")
+    alert.addButton(withTitle: "Cancel")
+
+    let response = alert.runModal()
+    if response == .alertFirstButtonReturn {
+      // Open preferences window
+      AppDelegate.shared.showPreferences(self)
     }
   }
 }

@@ -231,6 +231,10 @@ struct Preference {
     static let autoSearchOnlineSub = Key("autoSearchOnlineSub")
     static let autoSearchThreshold = Key("autoSearchThreshold")
 
+    // Audible
+
+    static let audibleUsername = Key("audibleUsername")
+
     // Network
 
     static let enableCache = Key("enableCache")
@@ -930,6 +934,8 @@ struct Preference {
     .defaultEncoding: "auto",
     .autoSearchOnlineSub: false,
     .autoSearchThreshold: 20,
+
+    .audibleUsername: "",
 
     .enableCache: true,
     .defaultCacheSize: 153600,

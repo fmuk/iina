@@ -30,6 +30,7 @@ class KeychainAccess {
 
     static let openSubAccount = ServiceName(rawValue: "IINA OpenSubtitles Account")
     static let httpAuth = ServiceName(rawValue: "IINA Saved HTTP Password")
+    static let audibleAccount = ServiceName(rawValue: "IINA Audible Account")
   }
 
   static func write(username: String, password: String, forService serviceName: ServiceName, server: String? = nil, port: Int? = nil) throws {
